@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "AI Gmail Auto-Drafter",
+  "version": "1.0",
+  "description": "Injects a magic Draft Reply button into Gmail using AI.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://mail.google.com/*"],
+      "js": ["scripts/content.js"]
+    }
+  ],
+  "icons": {
+    "16": "assets/icon.png",
+    "48": "assets/icon.png",
+    "128": "assets/icon.png"
+  }
+}

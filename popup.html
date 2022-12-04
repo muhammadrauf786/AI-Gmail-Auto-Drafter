@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: sans-serif; width: 300px; padding: 10px; }
+    input { width: 100%; padding: 5px; margin-bottom: 10px; box-sizing: border-box; }
+    button { width: 100%; padding: 8px; background: #1a73e8; color: white; border: none; cursor: pointer; }
+    button:hover { background: #1557b0; }
+    #status { margin-top: 10px; font-size: 0.9em; color: green; display: none; }
+  </style>
+</head>
+<body>
+  <h3>AI Auto-Drafter</h3>
+  <label for="apiKey">OpenAI API Key:</label>
+  <input type="password" id="apiKey" placeholder="sk-..." />
+  <button id="saveBtn">Save Key</button>
+  <div id="status">Saved successfully!</div>
+  <script src="popup.js"></script>
+</body>
+</html>

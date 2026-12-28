@@ -6,6 +6,10 @@ Write-up with honest limits: https://muhammadrauf.com/ai-gmail-auto-drafter-gmai
 
 ![Screenshot](docs/screenshot.png)
 
+![Extension popup](docs/popup.png)
+
+The real extension popup in `popup.html`, rendered locally.
+
 Test run of `tests/background.test.js`, exercising the real background worker with Chrome and fetch mocked.
 
 ## Honest scope first

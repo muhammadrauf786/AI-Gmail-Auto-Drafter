@@ -4,6 +4,10 @@ A Manifest V3 Chrome extension sketch: a Draft Reply button inside Gmail reads t
 
 Write-up with honest limits: https://muhammadrauf.com/ai-gmail-auto-drafter-gmail-reply-extension/
 
+![Screenshot](docs/screenshot.png)
+
+Test run of `tests/background.test.js`, exercising the real background worker with Chrome and fetch mocked.
+
 ## Honest scope first
 
 This is an educational sketch. Read this before letting it draft real mail.
@@ -32,7 +36,7 @@ Save a valid key in the popup, open an email in Gmail, open the reply box, and c
 
 ## Testing
 
-No tests exist in this repository. Syntax checks were run on the JavaScript files on 27 December 2026: background, popup, and content scripts all pass, and the manifest validated as JSON. No Gmail account, browser, extension, or model was run. This README is based on a static trace of the committed source.
+Run `node tests/background.test.js`. It exercises the real background worker with Chrome storage and fetch mocked and covers the missing API key error, the drafts happy path, API error passthrough, and manifest validity. Checked 28 December 2026, all 4 tests passed. No live Gmail account or model call was made.
 
 ## Build order
 

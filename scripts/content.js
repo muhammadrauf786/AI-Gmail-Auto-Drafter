@@ -18,32 +18,56 @@ function injectButton() {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        
+        if (btn.disabled) {
+          return;
+        }
+        btn.disabled = true;
         btn.innerText = '⏳ Drafting...';
-        
+        const resetButton = () => {
+          btn.disabled = false;
+          btn.innerText = '✨ AI Draft Reply';
+        };
+
         // Find email body context
         const emailBodyEl = document.querySelector('.a3s');
         const emailContent = emailBodyEl ? emailBodyEl.innerText : '';
 
         if (!emailContent) {
           alert('Could not read email body.');
-          btn.innerText = '✨ AI Draft Reply';
+          resetButton();
           return;
         }
 
         // Send to background script
         chrome.runtime.sendMessage({ action: 'draftReply', text: emailContent }, (response) => {
-          btn.innerText = '✨ AI Draft Reply';
+          resetButton();
+          if (chrome.runtime.lastError) {
+            alert('Error: ' + chrome.runtime.lastError.message);
+            return;
+          }
           if (response && response.drafts) {
-            // Inject into compose window
+            // Insert into the compose window as plain text only. Model output
+            // is untrusted: it must never be parsed as HTML inside Gmail.
             const composeBox = document.querySelector('.editable');
             if (composeBox) {
-              composeBox.innerHTML += `<br><br><b>AI Suggestions:</b><br>${response.drafts.replace(/\n/g, '<br>')}`;
+              const block = document.createElement('div');
+              const heading = document.createElement('b');
+              heading.textContent = 'AI Suggestions:';
+              const body = document.createElement('div');
+              body.style.whiteSpace = 'pre-wrap';
+              body.textContent = response.drafts;
+              block.appendChild(document.createElement('br'));
+              block.appendChild(document.createElement('br'));
+              block.appendChild(heading);
+              block.appendChild(body);
+              composeBox.appendChild(block);
             } else {
               alert('Please open the reply window first!');
             }
           } else if (response && response.error) {
             alert('Error: ' + response.error);
+          } else {
+            alert('Error: No response from the extension background worker.');
           }
         });
       });

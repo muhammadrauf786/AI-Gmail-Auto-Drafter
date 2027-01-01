@@ -14,13 +14,20 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://mail.google.com/*"],
-      "js": ["scripts/content.js"]
+      "matches": [
+        "*://mail.google.com/*"
+      ],
+      "js": [
+        "scripts/content.js"
+      ]
     }
   ],
   "icons": {
     "16": "assets/icon.png",
     "48": "assets/icon.png",
     "128": "assets/icon.png"
-  }
+  },
+  "host_permissions": [
+    "https://api.openai.com/*"
+  ]
 }

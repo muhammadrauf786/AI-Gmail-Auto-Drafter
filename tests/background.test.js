@@ -21,6 +21,10 @@ function loadBackground({ apiKey, fetchImpl }) {
   return listener;
 }
 
+function sendAny(listener, request) {
+  return new Promise((resolve) => { listener(request, {}, resolve); });
+}
+
 function send(listener, request) {
   return new Promise((resolve) => {
     const keepOpen = listener(request, {}, resolve);
@@ -75,5 +79,52 @@ function send(listener, request) {
   }
   console.log('ok 4 - manifest is MV3 and every referenced file exists');
 
-  console.log('All 4 tests passed.');
+  // 5. Empty or missing email text: clear error, no fetch call.
+  fetched = false;
+  listener = loadBackground({
+    apiKey: 'test-key',
+    fetchImpl: async () => { fetched = true; throw new Error('must not be called'); },
+  });
+  res = await sendAny(listener, { action: 'draftReply', text: '   ' });
+  assert.match(res.error, /No email text/);
+  res = await sendAny(listener, { action: 'draftReply' });
+  assert.match(res.error, /No email text/);
+  assert.strictEqual(fetched, false);
+  console.log('ok 5 - empty email text returns a clear error without fetching');
+
+  // 6. Malformed success payload: no crash, clear error instead of drafts.
+  listener = loadBackground({
+    apiKey: 'test-key',
+    fetchImpl: async () => ({ status: 200, json: async () => ({ choices: [] }) }),
+  });
+  res = await send(listener, { action: 'draftReply', text: 'Hi' });
+  assert.match(res.error, /no draft options/);
+  assert.strictEqual(res.drafts, undefined);
+  console.log('ok 6 - empty choices returns a clear error, not a crash');
+
+  // 7. Very long email text is capped before it is sent.
+  listener = loadBackground({
+    apiKey: 'test-key',
+    fetchImpl: async (url, options) => {
+      sentBody = JSON.parse(options.body);
+      return { status: 200, json: async () => ({ choices: [{ message: { content: 'Ok' } }] }) };
+    },
+  });
+  res = await send(listener, { action: 'draftReply', text: 'x'.repeat(20000) + 'END' });
+  assert.strictEqual(res.drafts, 'Ok');
+  assert.ok(sentBody.messages[1].content.length < 13000, 'sent text is capped');
+  assert.match(sentBody.messages[1].content, /END$/);
+  console.log('ok 7 - long email text is capped to the most recent part');
+
+  // 8. Content script never inserts model output as HTML and disables the
+  // button while drafting; manifest declares the model host permission.
+  const contentCode = fs.readFileSync(path.join(root, 'scripts/content.js'), 'utf8');
+  assert.ok(!contentCode.includes('innerHTML'), 'content script must not use innerHTML');
+  assert.match(contentCode, /textContent = response\.drafts/);
+  assert.match(contentCode, /btn\.disabled = true/);
+  assert.match(contentCode, /chrome\.runtime\.lastError/);
+  assert.deepStrictEqual(manifest.host_permissions, ['https://api.openai.com/*']);
+  console.log('ok 8 - plain-text insertion, disabled button, host permission declared');
+
+  console.log('All 8 tests passed.');
 })().catch((err) => { console.error(err); process.exit(1); });
